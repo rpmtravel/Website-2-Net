@@ -21,7 +21,8 @@ function validSignature(secret: string, ts: string, body: string, sig: string) {
 
 export async function POST(req: Request) {
   const secret = process.env.PDF_SERVICE_SECRET ?? '';
-    if (secret.length < 32 || !process.env.RESEND_API_KEY) return fail(500, `Website 2: rahasia ${secret.length < 32 ? 'KOSONG/KURANG' : 'ok'}, kunci Resend ${process.env.RESEND_API_KEY ? 'ok' : 'KOSONG'}`);
+  if (secret.length < 32 || !process.env.RESEND_API_KEY) return fail(500, `Website 2: rahasia ${secret.length < 32 ? 'KOSONG/KURANG' : 'ok'}, kunci Resend ${process.env.RESEND_API_KEY ? 'ok' : 'KOSONG'}`);
+
   const body = await req.text();
   if (body.length > 50_000) return fail(413, 'Data terlalu besar');
   if (!validSignature(secret, req.headers.get('x-timestamp') ?? '', body, req.headers.get('x-signature') ?? ''))
@@ -50,7 +51,7 @@ export async function POST(req: Request) {
         from: process.env.RESEND_FROM_EMAIL || 'onboarding@resend.dev',
         to: [order.email],
         subject: type === 'ticket'
-          ? `E-Ticket ${order.orderNumber} – RPM Travel Curup ✓ LUNAS`
+          ? 'Tiket RPM Travel Anda'
           : `Faktur Tagihan ${order.orderNumber} – RPM Travel Curup`,
         html: type === 'ticket' ? ticketHtml(safe) : invoiceHtml(safe),
         attachments: [{ filename: `${type === 'ticket' ? 'E-Ticket' : 'Faktur'}-${order.orderNumber}.pdf`, content: pdf }],
